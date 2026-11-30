@@ -1,13 +1,20 @@
 import { envConfig } from "@/config";
-import { jwtDecode } from "jwt-decode";
+import {
+  ACCESS_TOKEN_COOKIE,
+  SESSION_EXPIRED_COOKIE,
+} from "@/lib/authToken";
+import Cookies from "js-cookie";
 import { logout, setUser } from "../features/authSlice";
+
+export { isTokenExpired } from "@/lib/authToken";
 
 // Access-token renewal, shared by the RTK Query baseQuery and the socket.
 //
 // The backend keeps the refresh token in an httpOnly `refreshToken` cookie on
-// the API's domain. JavaScript can't read it, and the Next.js server (including
-// middleware) never receives it, so renewal can only happen here, in the
-// browser, with `credentials: "include"`.
+// the API's host. JavaScript can't read it, so renewal happens here, in the
+// browser, with `credentials: "include"`. middleware.ts also renews on page
+// requests, but only when the dashboard shares the API's host and so receives
+// that cookie; syncTokenFromCookie brings its result into Redux.
 
 type TStoreApi = {
   dispatch: (action: any) => unknown;
@@ -110,23 +117,41 @@ const endSession = (store: TStoreApi) => {
   );
 };
 
-/** True once, on the first load after a session ended. */
+/**
+ * True once, on the first load after a session ended, whether the browser
+ * (sessionStorage flag) or middleware.ts (short-lived cookie) ended it.
+ */
 export const consumeSessionExpiredFlag = () => {
+  let expired = false;
   try {
-    if (!sessionStorage.getItem(SESSION_EXPIRED_FLAG)) return false;
-    sessionStorage.removeItem(SESSION_EXPIRED_FLAG);
-    return true;
+    if (sessionStorage.getItem(SESSION_EXPIRED_FLAG)) {
+      sessionStorage.removeItem(SESSION_EXPIRED_FLAG);
+      expired = true;
+    }
   } catch {
-    return false;
+    // Storage unavailable: fall back to the cookie below.
   }
+  if (Cookies.get(SESSION_EXPIRED_COOKIE)) {
+    Cookies.remove(SESSION_EXPIRED_COOKIE, { path: "/" });
+    expired = true;
+  }
+  return expired;
 };
 
-/** Reads the token's exp claim without verifying it. */
-export const isTokenExpired = (token: string, leewaySeconds = 0) => {
-  try {
-    const { exp } = jwtDecode(token);
-    return !exp || exp * 1000 <= Date.now() + leewaySeconds * 1000;
-  } catch {
-    return true;
-  }
+/**
+ * Brings Redux in line with the access-token cookie after middleware.ts
+ * changed it: adopts a token it renewed, or logs out if it ended the session
+ * (removed the cookie). Without this the browser would keep using the old
+ * persisted token.
+ */
+export const syncTokenFromCookie = (store: TStoreApi) => {
+  const { token, user } = getAuth(store.getState);
+  if (!token) return;
+
+  const cookieToken = Cookies.get(ACCESS_TOKEN_COOKIE);
+  if (cookieToken === token) return;
+
+  store.dispatch(
+    cookieToken ? setUser({ user, token: cookieToken }) : logout(),
+  );
 };

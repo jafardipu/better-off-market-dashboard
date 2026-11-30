@@ -1,6 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createSlice } from "@reduxjs/toolkit";
 import Cookies from "js-cookie";
+import {
+  ACCESS_TOKEN_COOKIE,
+  ACCESS_TOKEN_COOKIE_DAYS,
+} from "@/lib/authToken";
 
 const initialState = {
   user: null,
@@ -19,9 +23,9 @@ const authSlice = createSlice({
       state.token = token;
 
       // Store token in Cookies for middleware authentication
-      Cookies.set("betteroffmarket-dashboard-access-token", token, {
+      Cookies.set(ACCESS_TOKEN_COOKIE, token, {
         path: "/",
-        expires: 30,
+        expires: ACCESS_TOKEN_COOKIE_DAYS,
       });
 
       // Cookies.set("betteroffmarket-dashboard-refreshToken", refreshToken, {
@@ -35,7 +39,7 @@ const authSlice = createSlice({
       state.token = null;
 
       // Remove token from cookie
-      Cookies.remove("betteroffmarket-dashboard-access-token", { path: "/" });
+      Cookies.remove(ACCESS_TOKEN_COOKIE, { path: "/" });
       // Cookies.remove("betteroffmarket-dashboard-refreshToken", { path: "/" });
     },
   },

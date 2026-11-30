@@ -11,6 +11,7 @@ import { envConfig } from "@/config";
 import {
   isSessionEnded,
   refreshAccessToken,
+  syncTokenFromCookie,
   waitForPendingRefresh,
 } from "./sessionRefresh";
 
@@ -71,6 +72,10 @@ const baseQueryWithRefreshToken: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
+  // middleware.ts may have renewed the token (or ended the session) on a
+  // client-side navigation since the page loaded.
+  syncTokenFromCookie(api);
+
   // If a refresh is running, wait for it so this request goes out with the
   // new token instead of failing with the old one.
   await waitForPendingRefresh();

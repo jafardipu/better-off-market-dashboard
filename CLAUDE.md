@@ -43,7 +43,14 @@ Next.js 14 App Router. Almost every page is a client component.
 ### Routing and auth
 
 - `src/app/(auth)/` contains login, forgot-password, verify-otp and reset-password. `src/app/(adminDashboard)/` contains everything else, inside an antd `Layout` with a sidebar and header. `/` redirects to `/dashboard`.
-- `src/middleware.ts` guards every route by checking for the `betteroffmarket-dashboard-access-token` cookie. A new public route must be added to `src/lib/authRoutes.ts`, or the middleware will redirect it to `/login`.
+- `src/middleware.ts` guards every route using the `betteroffmarket-dashboard-access-token` cookie. A new public route must be added to `src/lib/authRoutes.ts`, or the middleware will redirect it to `/login`. Cookie names and `isTokenExpired` (JWT `exp` only, not verified) are in `src/lib/authToken.ts`, which must stay Edge-safe.
+  - No access-token cookie: redirect to `/login`. The middleware never refreshes in this case, for the same logout reason as below.
+  - Valid token: continue. On an auth route, redirect to `/`.
+  - Expired or unreadable token, on a full page load (`Sec-Fetch-Dest: document`) only:
+    - If the request carries the `refreshToken` cookie, the middleware calls `POST /auth/refresh-token` and forwards the cookie. A 2xx writes the new access-token cookie. A non-2xx ends the session: it clears the cookie, sets a one-time session-expired cookie, and redirects to `/login`. A network error lets the page load.
+    - If there's no `refreshToken` cookie, the session ends only when the request's `Host` matches the API host. The cookie is host-scoped and ports don't matter, so on that host its absence is real. On another host the middleware can't see the cookie, so it lets the page load and leaves the refresh to the browser.
+  - Client-side navigations and prefetches (`Sec-Fetch-Dest: empty`) are never refreshed in the middleware. They can fire several at once, and Next.js hides its RSC/prefetch headers from middleware.
+  - Afterwards, `syncTokenFromCookie` (in `sessionRefresh.ts`) brings Redux in line with the cookie. It runs in PersistGate `onBeforeLift` and before every baseQuery request. It adopts a renewed token, or logs out if the cookie was removed.
 - The token lives in two places that must stay in sync:
   - the Redux `auth` slice, persisted to localStorage by redux-persist;
   - that cookie.
@@ -56,7 +63,7 @@ Next.js 14 App Router. Almost every page is a client component.
 - `baseQuery` sends `Authorization: Bearer <token>`. During the OTP, forgot-password and reset-password flows it also sends a `token` header, read from sessionStorage keys (`token`, `forgotPasswordToken`, `resetPasswordToken`, `signUpToken`).
 - Token refresh lives in `src/redux/api/sessionRefresh.ts` and is shared by the base query and the socket. The refresh token is an httpOnly cookie on the API's domain. Two consequences:
   - Every request must use `credentials: "include"`, which is set on `fetchBaseQuery`.
-  - Refresh can only happen in the browser. Next.js middleware never sees that cookie.
+  - Refresh normally happens in the browser. Next.js middleware sees that cookie only when the dashboard is served from the API's host (or the API scopes it to a shared parent domain); see the middleware notes above.
 - On a 401 from a request that carried an access token, the base query refreshes and retries once. Login, refresh, forgot/reset password and `/otp/` routes are excluded. Concurrent 401s share one refresh. A second 401 is treated as a permission error, not an expiry.
 - If the refresh is rejected, the user is logged out and redirected to `/login?callbackUrl=...`, which shows "session expired" once.
 - Never call refresh when no token is stored. The cookie outlives logout and would sign the previous user back in.
@@ -98,9 +105,14 @@ Providers are nested in `src/lib/Provider/Provider.tsx` in this order: Redux, th
 ## Gotchas
 
 - **Contracts / e-signing are disabled on attorney advice.** Anything for agreements, contracts to sign, authorized signers or signed documents gets commented out, never deleted, under `// OLD FLOW (contracts / e-signing) — disabled for now on attorney advice.` (`{/* */}` in JSX). New code for the replacement goes under `// NEW FLOW: <description>`. The replacement is Buyer Activity (first view/save/RSVP/message/offer/negotiation per buyer and listing) plus the seller's certified answer on Property Contracts, which admins use to decide whether the 2% Buyer Platform Fee is owed. Property Contracts itself is not part of the old flow.
+  - The dashboard only displays the Buyer Activity timestamps. The backend records them as side effects: saving a favorite, RSVPing, sending an offer or counter offer, viewing a listing, and sending a chat message that carries the listing (`propertyInfo`). Events from before tracking went live come only from the backend's `backfill:buyer-activity` script. So a missing timestamp is a backend or website problem, never a dashboard one.
 - The listing detail page's Admin Actions card (`listings/[listing-id]/_components/AdminDecisionCard.tsx`) gives admins the same status buttons sellers have (`STATUS_ACTIONS`). An Active listing gets Mark Under Contract. An Under Contract listing gets Mark as Active and Mark as Sold. Both send `PATCH /properties/:id` with JSON `{ status }`. Not yet confirmed with the backend: that admins may call it with a JSON body, and whether an admin marking a listing Under Contract creates a Property Contracts record.
 - There is no per-user page except `/seller-profile?seller=<id>`, which works for buyers too (`?tab=buyer-activity` opens that tab). Shared property/person display parts and formatters for Property Contracts and Buyer Activity live in `src/components/(adminDashboard)/property-records/` and `src/components/(adminDashboard)/buyer-activity/`.
 
+- Backend emails and push notifications link straight into dashboard routes, so renaming either path or query param breaks those links:
+  - `/property-contracts?contractId=<id>` opens that contract's details modal (fetched by id, so it works even when the contract is not on page 1);
+  - `/listings/<id>`.
+  The backend builds the email links from its `ADMIN_DASHBOARD_URL` env var. If that var is unset, it falls back to `CLIENT_URL`, the user website, and the links 404.
 - **`offers/` and `orders/` are near-duplicate route trees.**
   - The sidebar links to `/offers` (the list).
   - Its table rows link to `/orders/[order-id]`, so `orders/[order-id]` is the live offer detail page.
