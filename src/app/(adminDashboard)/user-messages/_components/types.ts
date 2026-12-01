@@ -35,7 +35,15 @@ export type ChatMessage = {
   chat?: string;
   /** true while an optimistic (not-yet-confirmed) message is in flight */
   _isPending?: boolean;
-  _status?: "sending" | "sent";
+  /** Local messages only: "failed" when the server didn't confirm the send. */
+  _status?: "sending" | "sent" | "failed";
+};
+
+/** Payload the socket server passes to an emit's acknowledgement callback. */
+export type SocketAck<T = unknown> = {
+  success: boolean;
+  message?: string;
+  data?: T;
 };
 
 /** Sidebar-friendly projection of a ChatListItem. */

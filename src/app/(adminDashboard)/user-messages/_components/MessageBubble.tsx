@@ -8,14 +8,18 @@ type Props = {
   message: ChatMessage;
   userId?: string;
   showTimestamp: boolean;
+  /** Resend a message that failed to send. */
+  onRetry?: (messageId: string) => void;
 };
 
 export default function MessageBubble({
   message,
   userId,
   showTimestamp,
+  onRetry,
 }: Props) {
   const isMe = message.sender === userId;
+  const failed = message._status === "failed";
   const hasImages = (message.imageUrl?.length ?? 0) > 0;
   const time = message.createdAt
     ? format(new Date(message.createdAt), "h:mm a")
@@ -53,6 +57,21 @@ export default function MessageBubble({
             <CheckCheck className="absolute bottom-2 right-2 size-3 text-emerald-300" />
           )}
         </div>
+      )}
+
+      {isMe && failed && (
+        <p className="mt-1 flex items-center gap-2 px-1 text-xs text-red-500">
+          Not sent.
+          {onRetry && (
+            <button
+              type="button"
+              onClick={() => onRetry(message._id)}
+              className="cursor-pointer font-semibold underline-offset-2 hover:underline"
+            >
+              Retry
+            </button>
+          )}
+        </p>
       )}
     </div>
   );

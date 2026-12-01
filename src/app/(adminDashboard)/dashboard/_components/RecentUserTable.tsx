@@ -106,6 +106,12 @@ const RecentUserTable = () => {
               View
             </button>
             <BlockUser id={record?._id} isActive={record.status === "active"} />
+            <Link
+              href={`/user-messages?user=${record?._id}`}
+              className="transition-transform duration-300 hover:scale-105 text-green-700"
+            >
+              Messages
+            </Link>
           </div>
         );
       },

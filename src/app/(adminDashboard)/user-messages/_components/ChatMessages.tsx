@@ -10,6 +10,7 @@ type Props = {
   selectedUser: SelectedUser;
   loading: boolean;
   isReceiverTyping: boolean;
+  onRetry?: (messageId: string) => void;
 };
 
 export default function ChatMessages({
@@ -18,6 +19,7 @@ export default function ChatMessages({
   selectedUser,
   loading,
   isReceiverTyping,
+  onRetry,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -53,6 +55,7 @@ export default function ChatMessages({
                 message={m}
                 userId={userId}
                 showTimestamp={showTimestamp}
+                onRetry={onRetry}
               />
             );
           })}

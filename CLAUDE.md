@@ -88,6 +88,9 @@ Providers are nested in `src/lib/Provider/Provider.tsx` in this order: Redux, th
 - `useSocket()` (`src/context/SocketContextApi.tsx`) returns a socket.io connection authenticated with the auth token. It connects only once a token exists.
 - The two messaging routes are different features:
   - `/user-messages` is the admin's own direct chat with users. It is fully socket-driven (`my_chat_list`, `message_page`, `send_message`, `seen`, `typing`, `onlineUser`) and lives in `user-messages/_components/MessagesPage.tsx`.
+    - `send_message` waits for the server's ack, with a 10s timeout. The saved message replaces the local one. A first message adopts the new chat's id from the ack.
+    - No ack, or `success: false`: the message is marked "Not sent", with a Retry button and a toast giving the reason.
+    - Same approach as the user website's chat (`better-off-market`, `src/app/(private)/message/`), which is the reference when the two drift.
   - `/messages` (labelled "Conversations" in the sidebar) is read-only monitoring of chats between two users (`partyA`/`partyB`). It uses REST through `chatApi`.
 - Firebase Cloud Messaging uses the service worker `public/firebase-messaging-sw.js`. In the foreground, `FirebaseProvider` invalidates the `Notifications` tag and shows a `CustomToast`.
 
