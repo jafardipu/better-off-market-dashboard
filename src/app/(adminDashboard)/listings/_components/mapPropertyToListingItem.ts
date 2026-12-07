@@ -1,5 +1,6 @@
 // components/listings/mapPropertyToListingItem.ts
 import type { ListingItem, ListingAction } from "./ListingQueue";
+import { describeDeletion } from "./deletedListing";
 
 interface RawProperty {
   _id: string;
@@ -16,6 +17,9 @@ interface RawProperty {
   documents: unknown[];
   listingPrice: number;
   createdAt: string;
+  isDeleted?: boolean;
+  deletedAt?: string | null;
+  deletedBy?: string | null;
 }
 
 function formatSubmittedDate(dateString: string) {
@@ -94,13 +98,29 @@ export function mapPropertyToListingItem(property: RawProperty): ListingItem {
       : (property?.documents?.length ?? 0),
     price: property.listingPrice,
     images: property.photos,
-    actions: [
-      {
-        label: "Review",
-        variant: "neutral",
-        link: `/listings/${property._id}`,
-      },
-    ],
-    showApprovalActions: property.status === "Pending",
+    actions: property.isDeleted
+      ? [
+          {
+            label: "View",
+            variant: "neutral",
+            link: `/listings/${property._id}`,
+          },
+        ]
+      : [
+          {
+            label: "Review",
+            variant: "neutral",
+            link: `/listings/${property._id}`,
+          },
+          {
+            label: "Edit",
+            variant: "neutral",
+            link: `/listings/${property._id}/edit`,
+          },
+        ],
+    isDeleted: Boolean(property.isDeleted),
+    deletionLabel: property.isDeleted ? describeDeletion(property) : undefined,
+    lastStatus: property.isDeleted ? property.status : undefined,
+    showApprovalActions: !property.isDeleted && property.status === "Pending",
   };
 }

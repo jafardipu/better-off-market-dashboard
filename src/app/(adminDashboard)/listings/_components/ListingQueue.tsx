@@ -10,6 +10,7 @@ import { Popconfirm, message } from "antd";
 import {
   AlertCircleIcon,
   CalendarIcon,
+  Trash2Icon,
   DockIcon,
   ImageIcon,
 } from "lucide-react";
@@ -42,6 +43,12 @@ export interface ListingItem {
   actions: ListingAction[];
   /** Show Approve/Reject Popconfirm buttons for this listing (e.g. only on the Pending tab) */
   showApprovalActions?: boolean;
+  /** Soft-deleted listing (Deleted tab): view only, no Delete button. */
+  isDeleted?: boolean;
+  /** e.g. "Deleted by the seller on Dec 7, 2026" */
+  deletionLabel?: string;
+  /** Status the listing had when it was deleted */
+  lastStatus?: string;
 }
 
 interface ListingQueueProps {
@@ -159,6 +166,20 @@ function ListingCard({ listing }: { listing: ListingItem }) {
           {listing.agentName}
         </p>
 
+        {listing.isDeleted && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+            <span className="flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 font-medium text-red-600">
+              <Trash2Icon className="size-3.5" />
+              {listing.deletionLabel}
+            </span>
+            {listing.lastStatus && (
+              <span className="rounded-full bg-gray-200 px-2.5 py-0.5 text-[#505F76]">
+                Last status: {listing.lastStatus}
+              </span>
+            )}
+          </div>
+        )}
+
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#505F76]">
           <span className="flex items-center gap-1">
             <CalendarIcon className="size-3.5" />
@@ -240,21 +261,23 @@ function ListingCard({ listing }: { listing: ListingItem }) {
             </>
           )}
 
-          <Popconfirm
-            title="Delete this listing?"
-            description="This permanently removes the listing. This cannot be undone."
-            okText="Delete"
-            cancelText="Cancel"
-            okButtonProps={{ danger: true, loading: isDeleting }}
-            onConfirm={handleDelete}
-          >
-            <button
-              disabled={isApproving || isRejecting || isDeleting}
-              className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${ACTION_STYLES["danger-outline"]}`}
+          {!listing.isDeleted && (
+            <Popconfirm
+              title="Delete this listing?"
+              description="This permanently removes the listing. This cannot be undone."
+              okText="Delete"
+              cancelText="Cancel"
+              okButtonProps={{ danger: true, loading: isDeleting }}
+              onConfirm={handleDelete}
             >
-              Delete
-            </button>
-          </Popconfirm>
+              <button
+                disabled={isApproving || isRejecting || isDeleting}
+                className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${ACTION_STYLES["danger-outline"]}`}
+              >
+                Delete
+              </button>
+            </Popconfirm>
+          )}
         </div>
       </div>
 

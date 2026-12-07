@@ -65,6 +65,16 @@ const propertyApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [tagTypes.property],
     }),
+    // Full listing edit (admin "Edit Listing" form). Same multipart request as
+    // the seller website: FormData with "data" (JSON) + "photos"/"documents".
+    updatePropertyListing: build.mutation({
+      query: ({ id, formData }: { id: string; formData: FormData }) => ({
+        url: `/properties/${id}`,
+        method: "PATCH",
+        body: formData,
+      }),
+      invalidatesTags: [tagTypes.property],
+    }),
     increaseViewCount: build.mutation({
       query: (id) => ({
         url: `/properties/increase-views/${id}`,
@@ -115,6 +125,7 @@ export const {
   useGetSinglePropertyQuery,
   useGetSellerPropertiesQuery,
   useUpdatePropertyMutation,
+  useUpdatePropertyListingMutation,
   useDeletePropertyMutation,
   useIncreaseViewCountMutation,
   useIncreaseRSVPCountMutation,

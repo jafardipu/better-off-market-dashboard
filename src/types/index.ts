@@ -124,6 +124,11 @@ export interface IPropertyResponse {
   documents?: IDocument[];
 
   isDeleted: boolean;
+  // Set by the backend when the listing is deleted (soft delete). Missing on
+  // listings deleted before this was recorded. `status` keeps the status the
+  // listing had when it was deleted.
+  deletedAt?: string | null;
+  deletedBy?: "seller" | "admin" | null;
 
   // utils properties
   totalViews: number;

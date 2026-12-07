@@ -36,6 +36,12 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
   const [socketLoading, setSocketLoading] = useState(false);
 
   useEffect(() => {
+    if (token && !envConfig.socketApi) {
+      // NEXT_PUBLIC_* values are fixed at build time: set it, then rebuild.
+      console.error(
+        "[socket] NEXT_PUBLIC_SOCKET_URL was not set when this dashboard was built, so chat (/user-messages) can't connect.",
+      );
+    }
     if (!token || !envConfig.socketApi) {
       setSocket(null);
       setSocketLoading(false);

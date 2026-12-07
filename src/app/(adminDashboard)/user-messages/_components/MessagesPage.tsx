@@ -7,6 +7,7 @@ import { useSelector } from "react-redux";
 import { MessageCirclePlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSocket } from "@/context/SocketContextApi";
+import { envConfig } from "@/config";
 import { selectUser } from "@/redux/features/authSlice";
 import ConversationSidebar from "./ConversationSidebar";
 import ChatHeader from "./ChatHeader";
@@ -393,7 +394,12 @@ export default function MessagesPage() {
     if (!userId || !selectedUser?._id) return;
     if (!socket) {
       // No token or no NEXT_PUBLIC_SOCKET_URL: there is nothing to send with.
-      toast.error("Chat is not connected. Refresh the page and try again.");
+      // The URL is built into the app, so a refresh can't fix a missing one.
+      toast.error(
+        envConfig.socketApi
+          ? "Chat is not connected. Refresh the page and try again."
+          : "Chat is unavailable: the chat server address isn't set up for this dashboard. Please contact support.",
+      );
       return;
     }
     setIsMsgSendLoading(true);

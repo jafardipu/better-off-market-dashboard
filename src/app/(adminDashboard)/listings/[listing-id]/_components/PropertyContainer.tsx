@@ -9,6 +9,8 @@ import { IPropertyResponse } from "@/types";
 import { BasicPropertyDetails } from "./BasicPropertyDetails";
 import ProfileCard from "@/components/shared/ProfileCard";
 import { BuyerActivitySection } from "./BuyerActivitySection";
+import { Trash2 } from "lucide-react";
+import { describeDeletion } from "../../_components/deletedListing";
 
 export default function PropertyContainer({
   property,
@@ -17,6 +19,16 @@ export default function PropertyContainer({
 }) {
   return (
     <div>
+      {property?.isDeleted && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <Trash2 size={18} className="shrink-0" />
+          <span className="font-semibold">{describeDeletion(property)}.</span>
+          <span>
+            Last status: {property?.status}. Buyers and the seller no longer
+            see this listing.
+          </span>
+        </div>
+      )}
       <PropertyImages
         propertyImages={property?.photos}
         propertyType={property?.propertyType}
@@ -40,7 +52,8 @@ export default function PropertyContainer({
           />
         </div>
         <div className="lg:col-span-2 md:flex flex-wrap lg:flex-col gap-4 space-y-4">
-          <AdminDecisionCard property={property} />
+          {/* A deleted listing can't be approved, edited or deleted again. */}
+          {!property?.isDeleted && <AdminDecisionCard property={property} />}
 
           <ProfileCard seller={property?.seller} />
         </div>

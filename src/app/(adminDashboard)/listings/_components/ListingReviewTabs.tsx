@@ -9,8 +9,18 @@ import { useUpdateSearchParams } from "@/hooks/useUpdateSearchParams";
 import { useSearchParams } from "next/navigation";
 import { mapPropertyToListingItem } from "./mapPropertyToListingItem";
 import { ListingQueueSkeleton } from "./ListingQueueSkeleton";
+import { DELETED_TAB } from "./deletedListing";
 
-const tabs = ["Pending", "Active", "Rejected", "Sold", "Under Contract"];
+// "Deleted" lists listings sellers (or admins) deleted. The backend serves
+// them for status=Deleted; until it does, the tab is simply empty.
+const tabs = [
+  "Pending",
+  "Active",
+  "Rejected",
+  "Sold",
+  "Under Contract",
+  DELETED_TAB,
+];
 
 export function ListingReviewTabs() {
   const updateParams = useUpdateSearchParams();
@@ -60,6 +70,9 @@ export function ListingReviewTabs() {
           status={activeKey}
           listings={listings}
           totalProperties={metaData?.total ?? 0}
+          emptyLabel={
+            activeKey === DELETED_TAB ? "No deleted listings" : undefined
+          }
         />
       )}
 

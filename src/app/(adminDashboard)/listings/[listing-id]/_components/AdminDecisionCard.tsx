@@ -11,10 +11,12 @@ import {
   BadgeDollarSign,
   CheckCircle2,
   Handshake,
+  Pencil,
   RotateCcw,
   Trash2,
   XCircle,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -203,6 +205,14 @@ export function AdminDecisionCard({
             ))}
           </div>
         )}
+
+        <Link
+          href={`/listings/${property?._id}/edit`}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-main-color py-3 text-sm font-medium text-main-color hover:bg-main-color/5"
+        >
+          <Pencil size={18} />
+          Edit listing
+        </Link>
 
         <Popconfirm
           title="Delete this listing?"
