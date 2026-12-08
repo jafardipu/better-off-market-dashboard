@@ -12,7 +12,7 @@ import {
   userProfileHref,
 } from "@/components/(adminDashboard)/property-records/format";
 import { IBuyerActivity } from "@/types";
-import { TableProps } from "antd";
+import { TableProps, Tooltip } from "antd";
 import Link from "next/link";
 import { ContactSourceBadge } from "./BuyerActivityParts";
 import { ACTIVITY_MILESTONES } from "./buyerActivity";
@@ -31,15 +31,28 @@ export const getBuyerActivityColumns = (
       title: "Buyer",
       render: (_, record) => (
         <div className="min-w-[220px]">
-          <PersonInfo
-            person={record.buyer}
-            removedText="Buyer account removed"
-            href={
-              record.buyer?._id
-                ? userProfileHref(record.buyer._id, "buyer-activity")
-                : undefined
-            }
-          />
+          {record.buyer ? (
+            <PersonInfo
+              person={record.buyer}
+              removedText="Buyer account removed"
+              href={userProfileHref(record.buyer._id, "buyer-activity")}
+            />
+          ) : (
+            // Only signed-in users are tracked, so this is never a guest: the
+            // user id stored on the record matches no account in the database.
+            <Tooltip title="Recorded for a signed-in account that no longer exists in the user database. Guests (not signed in) are never tracked.">
+              <div className="cursor-help">
+                <p className="text-sm italic text-[#565E74]">
+                  Account not found
+                </p>
+                {record.buyerId && (
+                  <p className="font-mono text-xs text-gray-400">
+                    ID {record.buyerId}
+                  </p>
+                )}
+              </div>
+            </Tooltip>
+          )}
         </div>
       ),
     },

@@ -233,6 +233,9 @@ export interface IBuyerActivity extends IBuyerActivityTimestamps {
   updatedAt: string;
   // null only if the account or listing record no longer exists.
   buyer: IBuyerActivityBuyer | null;
+  // The stored buyer id, sent even when `buyer` is null (no user with that id
+  // exists), so admins can trace the record. Missing on older backends.
+  buyerId?: string | null;
   property: Pick<
     IPropertyContractProperty,
     "_id" | "streetAddress" | "city" | "state" | "zipCode" | "status" | "photos"
