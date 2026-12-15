@@ -250,6 +250,41 @@ export interface IBuyerActivity extends IBuyerActivityTimestamps {
   } | null;
 }
 
+// Someone who filled in the website's "notify me about new listings" form.
+// Not a user account.
+export interface ISubscriber {
+  _id: string;
+  email: string;
+  // Often "": the form no longer asks for it.
+  firstName: string;
+  counties: string[];
+  propertyTypes: string[];
+  // E.164, e.g. "+15135551234".
+  phone: string | null;
+  status: "active" | "unsubscribed";
+  // "stopped" = replied STOP to a text, "none" = no phone.
+  textAlerts: "on" | "stopped" | "none";
+  // When they first subscribed.
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+// `data` of GET /get-in-touch. statusCounts are always the overall totals,
+// whatever the search or status filter.
+export interface ISubscriberList {
+  subscribers: ISubscriber[];
+  statusCounts: { all: number; active: number; unsubscribed: number };
+}
+
+// `data` of GET /dashboard/page-views.
+export interface IPageViews {
+  total: number;
+  // Plain date, "YYYY-MM-DD". null until the first visit is counted.
+  countingSince: string | null;
+  // In display order, labels included.
+  pages: { key: string; label: string; count: number }[];
+}
+
 export type OfferStatus =
   | "pending"
   | "countered"

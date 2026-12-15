@@ -57,7 +57,7 @@ Next.js 14 App Router. Almost every page is a client component.
   - the Redux `auth` slice, persisted to localStorage by redux-persist;
   - that cookie.
   `setUser` and `logout` in `src/redux/features/authSlice.ts` write both. Always go through those actions rather than setting either one directly.
-- Sidebar items are defined in `src/utils/navLinks.tsx`. The active item is stored in localStorage (`activeNav`) when clicked, not derived from the URL.
+- Sidebar items are defined in `src/utils/navLinks.tsx`. The active item is derived from the first URL segment, which must equal the item's `key`; exceptions go in `ROUTE_NAV_KEYS` in `SidebarContainer.tsx`.
 
 ### Data layer (RTK Query)
 
@@ -114,6 +114,7 @@ Providers are nested in `src/lib/Provider/Provider.tsx` in this order: Redux, th
 - The listing detail page's Admin Actions card (`listings/[listing-id]/_components/AdminDecisionCard.tsx`) gives admins the same status buttons sellers have (`STATUS_ACTIONS`). An Active listing gets Mark Under Contract. An Under Contract listing gets Mark as Active and Mark as Sold. Both send `PATCH /properties/:id` with JSON `{ status }`. Not yet confirmed with the backend: that admins may call it with a JSON body, and whether an admin marking a listing Under Contract creates a Property Contracts record.
 - `/listings/<id>/edit` is a port of the seller website's listing form (`better-off-market`, `src/app/(seller)/user/my-listings/property-listing/`), which is the reference when the two drift. Same zod schema, property-type config and multipart `PATCH /properties/:id` body (`data` JSON + `photos`/`documents` files, `photoOrder`, document names), sent via `updatePropertyListing`. The older `updateProperty` mutation sends JSON and is only for the status buttons. The edit never sends `seller` or `status`. Website-only parts left out: create mode and the Google Drive photo import.
 - Listing Management's "Deleted" tab shows soft-deleted listings (`isDeleted: true`): `GET /properties/dashboard?status=Deleted`, counted in `statusCounts.Deleted`. A deleted listing keeps its last `status`. `deletedAt`/`deletedBy` are missing on deletions from before the backend recorded them. Deleted listings are view-only: no Admin Actions card, no Edit, no Delete. The backend returns them from `GET /properties/:id` only to admins.
+- `/subscribers` lists people who filled in the website's "notify me about new listings" form (`GET /get-in-touch`, `getInTouchApi`). They are not user accounts, so keep them out of Users. Read-only. Rows are in `data.data.subscribers`, not `data.data`. `statusCounts` (the cards) are always overall totals; `meta.total` matches the current search and status. `status` is left out of the URL for the default, Active. Unlike the other tables, its search box follows the URL on back/forward.
 - There is no per-user page except `/seller-profile?seller=<id>`, which works for buyers too (`?tab=buyer-activity` opens that tab). Shared property/person display parts and formatters for Property Contracts and Buyer Activity live in `src/components/(adminDashboard)/property-records/` and `src/components/(adminDashboard)/buyer-activity/`.
 
 - Backend emails and push notifications link straight into dashboard routes, so renaming either path or query param breaks those links:

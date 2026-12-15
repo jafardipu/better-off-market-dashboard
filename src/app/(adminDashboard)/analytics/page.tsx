@@ -3,6 +3,7 @@ import { useGetDashboardQuery } from "@/redux/api/dashboardApi";
 import { InsightsHeader } from "./_components/InsightsHeader";
 import { InsightsStatsRow } from "./_components/InsightsStatsRow";
 import { OfferConversionCard } from "./_components/OfferConversionCard";
+import { PageVisitsCard } from "./_components/PageVisitsCard";
 import Analytics from "./_components/analytics";
 import Loading from "@/components/shared/Loading";
 
@@ -22,6 +23,7 @@ export default function AnalyticsPage() {
         <Analytics data={data?.data} />
         <OfferConversionCard data={data?.data?.offerConversion} />
       </div>
+      <PageVisitsCard />
     </div>
   );
 }

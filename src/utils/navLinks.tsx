@@ -1,7 +1,7 @@
 import { RiDashboardHorizontalFill } from "react-icons/ri";
 import { IoSettingsOutline } from "react-icons/io5";
 import Link from "next/link";
-import { Activity, ChartColumn, FileSignature, ListChecks, Logs, Mail, MessagesSquare, Users } from "lucide-react";
+import { Activity, BellRing, ChartColumn, FileSignature, ListChecks, Logs, Mail, MessagesSquare, Users } from "lucide-react";
 
 export const navLinks = [
   {
@@ -13,6 +13,11 @@ export const navLinks = [
     key: "users",
     icon: <Users size={18} />,
     label: <Link href={"/users"}>Users</Link>,
+  },
+  {
+    key: "subscribers",
+    icon: <BellRing size={18} />,
+    label: <Link href={"/subscribers"}>Subscribers</Link>,
   },
   {
     key: "listings",

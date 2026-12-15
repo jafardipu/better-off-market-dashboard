@@ -1,3 +1,5 @@
+import { IPageViews } from "@/types";
+import { IApiSingleDataResponse } from "@/types/api-response";
 import { baseApi } from "./baseApi";
 
 const dashboardApi = baseApi.injectEndpoints({
@@ -8,7 +10,14 @@ const dashboardApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
+    // Visits to the user website, counted by the website itself.
+    getPageViews: builder.query<IApiSingleDataResponse<IPageViews>, void>({
+      query: () => ({
+        url: "/dashboard/page-views",
+        method: "GET",
+      }),
+    }),
   }),
 });
 
-export const { useGetDashboardQuery } = dashboardApi;
+export const { useGetDashboardQuery, useGetPageViewsQuery } = dashboardApi;

@@ -10,6 +10,7 @@ export const tagTypes = {
   notifications: "Notifications",
   propertyContracts: "PropertyContracts",
   buyerActivities: "BuyerActivities",
+  subscribers: "Subscribers",
 };
 
 export const tagTypesList = [
@@ -24,4 +25,5 @@ export const tagTypesList = [
   tagTypes.notifications,
   tagTypes.propertyContracts,
   tagTypes.buyerActivities,
+  tagTypes.subscribers,
 ];
