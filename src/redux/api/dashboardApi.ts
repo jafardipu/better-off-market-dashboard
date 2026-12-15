@@ -1,4 +1,4 @@
-import { IPageViews } from "@/types";
+import { IPageViews, IPageViewsRange } from "@/types";
 import { IApiSingleDataResponse } from "@/types/api-response";
 import { baseApi } from "./baseApi";
 
@@ -10,11 +10,16 @@ const dashboardApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
-    // Visits to the user website, counted by the website itself.
-    getPageViews: builder.query<IApiSingleDataResponse<IPageViews>, void>({
-      query: () => ({
+    // Visits to the user website, counted by the website itself. No range =
+    // all time.
+    getPageViews: builder.query<
+      IApiSingleDataResponse<IPageViews>,
+      IPageViewsRange | void
+    >({
+      query: (range) => ({
         url: "/dashboard/page-views",
         method: "GET",
+        params: range || undefined,
       }),
     }),
   }),

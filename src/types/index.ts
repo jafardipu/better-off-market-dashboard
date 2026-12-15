@@ -276,11 +276,22 @@ export interface ISubscriberList {
   statusCounts: { all: number; active: number; unsubscribed: number };
 }
 
+// Date filter of GET /dashboard/page-views: plain "YYYY-MM-DD" dates, both
+// included.
+export interface IPageViewsRange {
+  from: string;
+  to: string;
+}
+
 // `data` of GET /dashboard/page-views.
 export interface IPageViews {
   total: number;
-  // Plain date, "YYYY-MM-DD". null until the first visit is counted.
+  // Plain date, "YYYY-MM-DD". null until the first visit is counted. Always
+  // the first day ever counted, whatever the date filter.
   countingSince: string | null;
+  // The date filter the API applied. null (or missing) = all time.
+  from?: string | null;
+  to?: string | null;
   // In display order, labels included.
   pages: { key: string; label: string; count: number }[];
 }
