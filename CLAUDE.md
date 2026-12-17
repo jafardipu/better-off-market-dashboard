@@ -17,7 +17,7 @@ pnpm install
 pnpm dev           # next dev on http://localhost:3005
 pnpm build
 pnpm start         # serves the production build on port 3005
-pnpm lint          # next lint; currently passes with warnings only
+pnpm lint          # next lint; currently passes clean
 npx tsc --noEmit   # typecheck (no script for it); currently passes clean
 ```
 

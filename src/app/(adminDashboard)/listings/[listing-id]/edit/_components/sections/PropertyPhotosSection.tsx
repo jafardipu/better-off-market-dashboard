@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -79,10 +80,12 @@ function PhotoThumb({
       )}
     >
       {src ? (
-        <img
+        <Image
           src={src}
           alt={`photo-${index + 1}`}
-          className="size-full object-cover pointer-events-none"
+          fill
+          sizes="(min-width: 640px) 25vw, 50vw"
+          className="object-cover pointer-events-none"
           draggable={false}
         />
       ) : null}
