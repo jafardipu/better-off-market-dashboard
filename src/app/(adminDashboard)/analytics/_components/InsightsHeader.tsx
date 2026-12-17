@@ -6,7 +6,7 @@ interface InsightsHeaderProps {
 
 export function InsightsHeader({
   title = "Insights & Analytics",
-  subtitle = "Real-time performance metrics for PropMarket.",
+  subtitle = "Real-time performance metrics for BetterOffMarket.",
 }: InsightsHeaderProps) {
   return (
     <div>

@@ -16,8 +16,8 @@ export default function Analytics({ data }: TProps) {
     activeTab === "views"
       ? (data?.topViewedProperties ?? [])
       : (data?.topSavedProperties ?? []);
-  const maxCount =
-    activeTab === "views" ? data?.maxViewsCount || 1 : data?.maxSavesCount || 1;
+  // The longest bar is the highest count in the list.
+  const maxCount = Math.max(1, ...entries.map((entry: any) => entry.count));
 
   return (
     <div className="bg-white shadow-[0_10px_30px_0_rgba(15,23,42,0.05)] p-6">
@@ -54,7 +54,9 @@ export default function Analytics({ data }: TProps) {
         <Empty />
       ) : (
         <div className="space-y-6">
-          <h5>Top 5 {activeTab} Properties</h5>
+          <h5>
+            Top 5 {activeTab === "views" ? "Viewed" : "Saved"} Properties
+          </h5>
           {entries?.map((entry : any) => (
             <div key={entry.propertyId}>
               <div className="flex items-center justify-between mb-2">

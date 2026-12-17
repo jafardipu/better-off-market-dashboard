@@ -1,5 +1,6 @@
 import { IPageViews, IPageViewsRange } from "@/types";
 import { IApiSingleDataResponse } from "@/types/api-response";
+import { tagTypes } from "../tagTypes";
 import { baseApi } from "./baseApi";
 
 const dashboardApi = baseApi.injectEndpoints({
@@ -9,6 +10,9 @@ const dashboardApi = baseApi.injectEndpoints({
         url: "/dashboard/analytics",
         method: "GET",
       }),
+      // Listing totals and the top viewed/saved lists change when a listing is
+      // deleted or edited.
+      providesTags: [tagTypes.property],
     }),
     // Visits to the user website, counted by the website itself. No range =
     // all time.
